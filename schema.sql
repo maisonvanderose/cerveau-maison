@@ -9,7 +9,7 @@ CREATE TABLE organizations (
     id          INTEGER PRIMARY KEY,
     account_id  INTEGER NOT NULL REFERENCES accounts(id),
     name        TEXT NOT NULL,
-    type        TEXT NOT NULL CHECK (type IN ('brand', 'agency', 'client', 'venue', 'vendor')),
+    type        TEXT NOT NULL CHECK (type IN ('brand', 'agency', 'client', 'venue', 'vendor', 'platform')),
     sector      TEXT,
     notes       TEXT
 );
@@ -102,6 +102,13 @@ CREATE TABLE talent_projects (
     project_id  INTEGER NOT NULL REFERENCES projects(id),
     role        TEXT,
     PRIMARY KEY (talent_id, project_id)
+);
+
+CREATE TABLE project_organizations (
+    project_id      INTEGER NOT NULL REFERENCES projects(id),
+    organization_id INTEGER NOT NULL REFERENCES organizations(id),
+    role            TEXT NOT NULL CHECK (role IN ('venue', 'end_client', 'partner')),
+    PRIMARY KEY (project_id, organization_id, role)
 );
 
 CREATE TABLE social_profiles (
