@@ -1,0 +1,31 @@
+"""Database helpers: create the database and open connections."""
+import sqlite3
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DB_PATH = ROOT / "data" / "private" / "cerveau.db"
+SCHEMA_PATH = ROOT / "schema.sql"
+
+
+def connect(db_path=DB_PATH):
+    """Open a connection with foreign keys enforced and rows readable by column name."""
+    conn = sqlite3.connect(db_path)
+    conn.execute("PRAGMA foreign_keys = ON")
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def create_database(db_path=DB_PATH):
+    """Create the database from schema.sql. Refuses to overwrite an existing one."""
+    db_path = Path(db_path)
+    if db_path.exists():
+        raise FileExistsError(f"{db_path} already exists, you silly goose. Delete it first if you really want a fresh one... BUT YOU BETTER BE SURE.")
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    conn = connect(db_path)
+    conn.executescript(SCHEMA_PATH.read_text())
+    conn.close()
+    print(f"Database created: {db_path}")
+
+
+if __name__ == "__main__":
+    create_database()

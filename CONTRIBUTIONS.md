@@ -34,3 +34,4 @@ Format: `date · who · what · status`. Newest at the bottom. Hands-on work cou
 - `2026-12-14 · Alex · Hands-on: created the venv, .gitignore, first commit, GitHub repo and push myself; caught and fixed two remote URL typos with git remote -v · done`
 - `2026-12-14 · Alex · Hands-on: typed schema.sql by hand (10 tables), found and fixed 4 syntax bugs in projects from the SQLite error message · done`
 - `2026-12-14 · Alex · Hands-on: ran the integrity tests myself in an in-memory database (CHECK, foreign key, defaults, NOT NULL, composite key, JOIN) · all pass`
+- `2026-12-14 · Alex · Hands-on: cerveau/db.py (connection with foreign keys per connection, database creation with an overwrite lock); ran it, checked the 10 tables in the real file, tested the lock; rewrote the error message in my own voice · done`

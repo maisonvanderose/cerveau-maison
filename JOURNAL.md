@@ -13,6 +13,7 @@ The full plan lives in [PLAN.md](PLAN.md); the timeline in [ROADMAP.md](ROADMAP.
 - First commit `f1cd653` "Add project plan and roadmap", pushed to the **private** repo `github.com/maisonvanderose/cerveau-maison`.
 - **`schema.sql` typed by hand: 10 tables** (accounts, organizations, contacts, projects, opportunities, interactions, deliverables, talents, talent_projects, social_profiles), with foreign keys, `CHECK` guard rails, defaults and a composite key. Tested in an in-memory database: the guard rail rejects a mistyped value (`'brnad'`).
 - `CONTRIBUTIONS.md`: log of who brought which idea (me, Atlas), plus my hands-on work.
+- `cerveau/db.py` (pulled forward from Tuesday): `connect()` enables foreign keys on every connection (Atlas's point), `create_database()` builds `data/private/cerveau.db` from `schema.sql` and refuses to overwrite an existing database.
 
 **Decided**
 - Repo name `cerveau-maison` (no articles); suffix `-mv` when a name is taken. Product name stays "Le Cerveau de la Maison".
@@ -25,6 +26,5 @@ The full plan lives in [PLAN.md](PLAN.md); the timeline in [ROADMAP.md](ROADMAP.
 - Seed data: 10–20 real records typed by hand in a spreadsheet, exported to CSV in `data/private/`.
 
 **Next (Tue 15)**
-- Script that creates the real database from `schema.sql` (`cerveau/db.py`).
 - Seed data spreadsheet → CSV → load script.
 - Then the three tools: `search`, `get_related`, `add_record`, tested on their own; pseudonymisation layer.
