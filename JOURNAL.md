@@ -14,6 +14,8 @@ The full plan lives in [PLAN.md](PLAN.md); the timeline in [ROADMAP.md](ROADMAP.
 - **`schema.sql` typed by hand: 10 tables** (accounts, organizations, contacts, projects, opportunities, interactions, deliverables, talents, talent_projects, social_profiles), with foreign keys, `CHECK` guard rails, defaults and a composite key. Tested in an in-memory database: the guard rail rejects a mistyped value (`'brnad'`).
 - `CONTRIBUTIONS.md`: log of who brought which idea (me, Atlas), plus my hands-on work.
 - `cerveau/db.py` (pulled forward from Tuesday): `connect()` enables foreign keys on every connection (Atlas's point), `create_database()` builds `data/private/cerveau.db` from `schema.sql` and refuses to overwrite an existing database.
+- **Schema, 11 tables:** `'platform'` added to organization types; new link table `project_organizations` (venue / end client / partner), so a gig can say "booked by Encore Talent, at the Grand Hall Theater, for Northfield Health".
+- **Seed data from the Maison Vanderose Dropbox** (contracts, invoices, proposals; read locally, nothing sent anywhere): 9 CSV files in `data/private/seed/` (git-ignored). 12 organizations, 9 projects (2023–2025: San Francisco, Atherton, Saint-Tropez, Los Angeles, Florence), 12 opportunities (9 won, totals summed from the invoices, USD and EUR; 3 wish-list ideas: Maison Cosy, Bose, Lofree), 35 talents, 52 talent-project links, 3 interactions, 1 contact, 1 deliverable. Column check passed on every file.
 
 **Decided**
 - Repo name `cerveau-maison` (no articles); suffix `-mv` when a name is taken. Product name stays "Le Cerveau de la Maison".
@@ -23,8 +25,11 @@ The full plan lives in [PLAN.md](PLAN.md); the timeline in [ROADMAP.md](ROADMAP.
 - Opportunity stages: idea → pitched → in_discussion → won / lost. Production stages (per deliverable): creative → filming → editing → revision → completed.
 - Store facts, calculate conclusions ("late payment" is computed, never stored).
 - Confirmation before any write by the agent.
-- Seed data: 10–20 real records typed by hand in a spreadsheet, exported to CSV in `data/private/`.
+- Seed data: real records from past gigs. Atlas's rules applied: no "won" or "completed" without a signed contract or invoice as evidence, unknowns stay empty.
+- Money lives on the opportunity (the deal), not the project (the event), with its currency, so nothing is counted twice.
+- Real names stay in the private database; the demo video shows pseudonyms only.
+- Division of work for the sprint: Hyperion writes data files and repetitive boilerplate; I write the code that teaches me something, make the decisions, and run one check per milestone.
 
 **Next (Tue 15)**
-- Seed data spreadsheet → CSV → load script.
+- `seed.py`: read the CSVs, turn names into ids, load the database.
 - Then the three tools: `search`, `get_related`, `add_record`, tested on their own; pseudonymisation layer.

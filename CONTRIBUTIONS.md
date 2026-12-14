@@ -23,6 +23,9 @@ Format: `date · who · what · status`. Newest at the bottom. Hands-on work cou
 - `2026-12-14 · Atlas · Six separate life cycles (relationship, opportunity, project, deliverable, contract, payment); organizations, interactions, deliverables, deal type, confirmation before writes, provenance, usage rights, exclusivity, affiliate · adopted (Friday subset) + target model in PLAN.md`
 - `2026-12-14 · Alex · Social platforms and handles for brands, contacts and talents · adopted as the social_profiles table`
 - `2026-12-14 · Alex+H · Cut Atlas's MVP down to what fits by Friday, rest schema-ready · decided`
+- `2026-12-14 · Alex · Spotted that agency, venue and end client of one gig were separate roles (Encore Talent / Grand Hall Theater / Northfield Health) · adopted as the project_organizations link table`
+- `2026-12-14 · Atlas · Seed rules: no won/paid/completed without evidence, unknowns stay empty · applied to all seed data`
+- `2026-12-14 · Alex · Pointed to the Maison Vanderose Dropbox as the seed source; corrected names, fees and cities from memory (Moreau, Chloé Garnier, Encore Talent ~$800, San Francisco) · done`
 - `2026-12-14 · Atlas · schema.sql review: caught the missing opportunities.stage column (real bug), PRAGMA foreign_keys must be enabled per connection, cross-account integrity, orphan interactions · stage + orphan CHECK fixed by Alex; PRAGMA in db.py; cross-account documented for phase 4`
 
 ## Engineering and setup
@@ -37,3 +40,5 @@ Format: `date · who · what · status`. Newest at the bottom. Hands-on work cou
 - `2026-12-14 · Alex · Hands-on: cerveau/db.py (connection with foreign keys per connection, database creation with an overwrite lock); ran it, checked the 10 tables in the real file, tested the lock; rewrote the error message in my own voice · done`
 - `2026-12-14 · Atlas · db.py review: close the connection and remove a half-built database if schema creation fails · adopted`
 - `2026-12-14 · Alex · Hands-on: added the try/except cleanup, then tested it by deliberately breaking schema.sql (error re-raised, no leftover file, clean rebuild) · done`
+- `2026-12-14 · Alex · Hands-on: added the platform type and the project_organizations table to schema.sql, rebuilt the database, typed organizations.csv and checked every seed file's columns with awk · done`
+- `2026-12-14 · Alex · Called the balance: Hyperion writes data files and boilerplate, I keep code that teaches me something, decisions and milestone checks · adopted`
