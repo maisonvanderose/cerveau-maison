@@ -22,7 +22,12 @@ def create_database(db_path=DB_PATH):
         raise FileExistsError(f"{db_path} already exists, you silly goose. Delete it first if you really want a fresh one... BUT YOU BETTER BE SURE.")
     db_path.parent.mkdir(parents=True, exist_ok=True)
     conn = connect(db_path)
-    conn.executescript(SCHEMA_PATH.read_text())
+    try:
+        conn.executescript(SCHEMA_PATH.read_text())
+    except Exception:
+        conn.close()
+        db_path.unlink(missing_ok=True)
+        raise
     conn.close()
     print(f"Database created: {db_path}")
 
