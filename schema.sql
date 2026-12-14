@@ -47,6 +47,8 @@ CREATE TABLE opportunities (
     title               TEXT NOT NULL,
     deal_type           TEXT NOT NULL DEFAULT 'paid'
                         CHECK (deal_type IN ('paid', 'gifted', 'affiliate', 'hybrid')),
+    stage               TEXT NOT NULL DEFAULT 'idea'
+                        CHECK (stage IN ('idea', 'pitched', 'in_discussion', 'won', 'lost')),
     value               REAL,
     currency            TEXT NOT NULL DEFAULT 'EUR',
     next_action         TEXT,
@@ -66,6 +68,7 @@ CREATE TABLE interactions (
                      ('email', 'instagram_dm', 'call', 'meeting', 'event', 'whatsapp', 'other')),
     summary          TEXT NOT NULL,
     follow_up_date   TEXT
+                     CHECK ((contact_id IS NOT NULL) + (organization_id IS NOT NULL) + (opportunity_id IS NOT NULL) >= 1)
 );
 
 CREATE TABLE deliverables (

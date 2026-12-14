@@ -23,6 +23,7 @@ Format: `date · who · what · status`. Newest at the bottom. Hands-on work cou
 - `2026-12-14 · Atlas · Six separate life cycles (relationship, opportunity, project, deliverable, contract, payment); organizations, interactions, deliverables, deal type, confirmation before writes, provenance, usage rights, exclusivity, affiliate · adopted (Friday subset) + target model in PLAN.md`
 - `2026-12-14 · Alex · Social platforms and handles for brands, contacts and talents · adopted as the social_profiles table`
 - `2026-12-14 · Alex+H · Cut Atlas's MVP down to what fits by Friday, rest schema-ready · decided`
+- `2026-12-14 · Atlas · schema.sql review: caught the missing opportunities.stage column (real bug), PRAGMA foreign_keys must be enabled per connection, cross-account integrity, orphan interactions · stage + orphan CHECK fixed by Alex; PRAGMA in db.py; cross-account documented for phase 4`
 
 ## Engineering and setup
 
@@ -31,4 +32,5 @@ Format: `date · who · what · status`. Newest at the bottom. Hands-on work cou
 - `2026-12-14 · Alex · Short repo name cerveau-maison; suffix -mv when a name is taken · adopted`
 - `2026-12-14 · Alex · Daily JOURNAL.md so Atlas stays up to date by reading the repo · adopted`
 - `2026-12-14 · Alex · Hands-on: created the venv, .gitignore, first commit, GitHub repo and push myself; caught and fixed two remote URL typos with git remote -v · done`
-- `2026-12-14 · Alex · Hands-on: typed schema.sql by hand (accounts, organizations, contacts, projects, social_profiles) · done`
+- `2026-12-14 · Alex · Hands-on: typed schema.sql by hand (10 tables), found and fixed 4 syntax bugs in projects from the SQLite error message · done`
+- `2026-12-14 · Alex · Hands-on: ran the integrity tests myself in an in-memory database (CHECK, foreign key, defaults, NOT NULL, composite key, JOIN) · all pass`
