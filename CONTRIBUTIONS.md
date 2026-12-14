@@ -1,0 +1,34 @@
+# Contributions log
+
+Who brought which idea or decision to Le Cerveau de la Maison, beyond Hyperion (Claude) writing code with me.
+Format: `date · who · what · status`. Newest at the bottom. Hands-on work counts too.
+
+**Who:** `Alex` = me · `Atlas` = Atlas (ChatGPT: review, LLM-as-judge, artistic voice) · `Alex+H` = an idea of mine shaped together with Hyperion.
+
+---
+
+## Product and vision
+
+- `2026-12-11 · Alex · The project itself: my own conversational agent for Maison Vanderose, as a working demo for the Koïno mission · adopted`
+- `2026-12-12 · Alex · Real seed data from my brand/collab pipeline instead of fake data · adopted`
+- `2026-12-12 · Alex · Reversible pseudonymisation of names and emails ("Orrrr we can anonymise/hash them…") · adopted, refined into tokens + local mapping table`
+- `2026-12-12 · Alex · The « Sur mesure » button: switch the theme live from Maison Vanderose to the client's colours · adopted`
+- `2026-12-12 · Alex · Business vision: one engine, two editions (Creator and Agency); Creator Concierge; guinea pig = me · adopted`
+- `2026-12-12 · Atlas · "The smallest real agent first": no dashboard or multi-agent before something works · adopted as the build rule`
+
+## Data model
+
+- `2026-12-14 · Alex · Opportunity pipeline split into three stories: sale (idea → pitched → in discussion → won/lost), production (creative → filming → editing → revision → completed), payment (amount, due date, paid date) · adopted`
+- `2026-12-14 · Alex · Ask Atlas to review the schema against how brand deals really work · done`
+- `2026-12-14 · Atlas · Six separate life cycles (relationship, opportunity, project, deliverable, contract, payment); organizations, interactions, deliverables, deal type, confirmation before writes, provenance, usage rights, exclusivity, affiliate · adopted (Friday subset) + target model in PLAN.md`
+- `2026-12-14 · Alex · Social platforms and handles for brands, contacts and talents · adopted as the social_profiles table`
+- `2026-12-14 · Alex+H · Cut Atlas's MVP down to what fits by Friday, rest schema-ready · decided`
+
+## Engineering and setup
+
+- `2026-12-14 · Alex · Python 3.13 instead of 3.15 (lesson from AdoptionIA: libraries lag behind new versions) · adopted`
+- `2026-12-14 · Alex · Code and commits in English, agent UI and demo data in French · adopted`
+- `2026-12-14 · Alex · Short repo name cerveau-maison; suffix -mv when a name is taken · adopted`
+- `2026-12-14 · Alex · Daily JOURNAL.md so Atlas stays up to date by reading the repo · adopted`
+- `2026-12-14 · Alex · Hands-on: created the venv, .gitignore, first commit, GitHub repo and push myself; caught and fixed two remote URL typos with git remote -v · done`
+- `2026-12-14 · Alex · Hands-on: typed schema.sql by hand (accounts, organizations, contacts, projects, social_profiles) · done`
