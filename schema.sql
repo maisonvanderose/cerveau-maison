@@ -118,7 +118,7 @@ CREATE TABLE social_profiles (
     contact_id      INTEGER REFERENCES contacts(id),
     talent_id       INTEGER REFERENCES talents(id),
     platform        TEXT NOT NULL CHECK (platform IN
-                    ('instagram', 'tiktok', 'youtube', 'linkedin', 'x', 'threads', 'pinterest', 'website', 'other')),
+                    ('instagram', 'facebook', 'tiktok', 'youtube', 'linkedin', 'x', 'threads', 'pinterest', 'website', 'other')),
     handle          TEXT NOT NULL,
     followers       INTEGER,
     CHECK ((organization_id IS NOT NULL) + (contact_id IS NOT NULL) + (talent_id IS NOT NULL) = 1)

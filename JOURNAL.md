@@ -20,7 +20,7 @@ The full plan lives in [PLAN.md](PLAN.md); the timeline in [ROADMAP.md](ROADMAP.
 **Decided**
 - Repo name `cerveau-maison` (no articles); suffix `-mv` when a name is taken. Product name stays "Le Cerveau de la Maison".
 - Code, commits and README in English; the agent's interface and demo data in French.
-- **Data model** after Atlas's review: six separate life cycles (relationship, opportunity, project, deliverable, contract, payment). Friday subset = 9 tables: accounts, organizations, contacts, interactions, opportunities, deliverables, projects, talents, talent_projects. Payments, contracts/rights, affiliate, affiliations, ingestion and provider switching are schema-ready, built after Friday. Details in PLAN.md.
+- **Data model** after Atlas's review: six separate life cycles (relationship, opportunity, project, deliverable, contract, payment). Friday subset = 9 tables: accounts, organizations, contacts, interactions, opportunities, deliverables, projects, talents, talent_projects. Payments, contracts/rights, affiliate, affiliations, and ingestion are schema-ready, built after Friday. Details in PLAN.md. **Correction 15 Dec:** switching between LLM providers is an explicit Koïno requirement, so it is in the Friday demo (at least two providers, switched by config); see KOINO_BRIEF.md.
 - Social profiles in their own table (one row per platform and handle; store the handle, build the URL in code).
 - Opportunity stages: idea → pitched → in_discussion → won / lost. Production stages (per deliverable): creative → filming → editing → revision → completed.
 - Store facts, calculate conclusions ("late payment" is computed, never stored).
