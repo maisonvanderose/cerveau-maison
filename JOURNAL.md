@@ -33,3 +33,37 @@ The full plan lives in [PLAN.md](PLAN.md); the timeline in [ROADMAP.md](ROADMAP.
 **Next (Tue 15)**
 - `seed.py`: read the CSVs, turn names into ids, load the database.
 - Then the three tools: `search`, `get_related`, `add_record`, tested on their own; pseudonymisation layer.
+
+---
+
+## Tue 15 Dec 2026 · Sprint day 2
+
+**Done**
+- Re-read the Koïno mission and saved it word for word in `KOINO_BRIEF.md`, with a checklist of every deliverable and how the Friday demo shows it (committed Wed).
+- **Correction:** switching between LLM providers is an explicit Koïno requirement, so it moved into the Friday demo (at least two providers, switched by config).
+- AFNAP got its own plan file (`~/Developer/afnap/PLAN.md`); PLAN.md now points to it.
+- New idea in PLAN.md: **the family notebook**, a shared handoff space (markdown files in git + an MCP server) that Atlas, Hyperion, Iris and Callie read and write through scheduled tasks. Multi-agent answer for Koïno, Bloc 2 material for the RNCP.
+- No code: a low day (about 3 hours). `seed.py` moved to Wednesday.
+
+**Next (Wed 16)**
+- `seed.py`, then the three tools and the pseudonymisation layer.
+
+---
+
+## Wed 16 Dec 2026 · Sprint day 3
+
+**Done**
+- `facebook` added to the social platforms in `schema.sql`; Koïno brief, AFNAP pointer and family notebook plan committed (`a9aa6ad`).
+- **`cerveau/seed.py`**, worked through step by step: reads the 9 CSVs, turns names into ids, loads the database in one transaction. Ran it on the real data, committed (`da751e7`).
+- **Plan reset at 22:00.** We were a day behind and the step-by-step pace couldn't make Friday, which is fixed (the Koïno CEO has the date). Hyperion built the rest of the MVP in a scratch copy, tested it end to end (17 automated tests passing, interface checked on screenshots), and turned it into two personal build guides, `docs/Build_Thursday.md` and `docs/Build_Friday.md`: every file block by block, why each piece exists, and a check after each step. I type and run every step myself.
+- What the guides build: the three tools (`search`, `get_related`, `add_record` with confirmation), pseudonymisation (TALENT_01, CONTACT_01… before anything reaches a model), the LLM abstraction layer, the agent loop, tests, and the Streamlit interface with the three themes (Maison Vanderose, Neutre, Koïno) behind the « Sur mesure » button.
+
+**Decided**
+- **Demo models:** Gemini 3.8 Flash (Google) and GPT-OSS 120B via Groq, both free. Claude, GPT and Grok adapters are written and switch on as soon as a key is in `.env`.
+- The build guides stay out of git (personal learning notes).
+- One demo project renamed "Florence Wedding" so no client names appear on screen.
+- After Friday I rebuild pieces with the guide closed (privacy layer first, then `search`), so the understanding is mine and not only the code.
+
+**Next**
+- **Thu 17:** follow `Build_Thursday.md` (after the doctor): data rename, keys, tools, privacy, first real model calls, agent, tests, interface, README, push.
+- **Fri 18 morning:** rehearse, record the 3-minute demo, upload as an unlisted video, apply on rejoindre.koino.fr and message the CEO.
