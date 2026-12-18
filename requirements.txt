@@ -1,0 +1,5 @@
+anthropic==2.22.0
+openai==3.71.0
+python-dotenv==1.2.4
+streamlit==1.68.0
+pytest==9.2.0
