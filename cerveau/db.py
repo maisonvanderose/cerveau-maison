@@ -1,5 +1,6 @@
 """Database helpers: create the database and open connections."""
 import sqlite3
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -7,11 +8,20 @@ DB_PATH = ROOT / "data" / "private" / "cerveau.db"
 SCHEMA_PATH = ROOT / "schema.sql"
 
 
+def unaccent(text):
+    """Lowercase and remove accents, so "Évian", "evian" and "EVIAN" compare as equal."""
+    if not isinstance(text, str):
+        return text
+    decomposed = unicodedata.normalize("NFKD", text)
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch)).lower()
+
+
 def connect(db_path=DB_PATH):
     """Open a connection with foreign keys enforced and rows readable by column name."""
     conn = sqlite3.connect(db_path)
     conn.execute("PRAGMA foreign_keys = ON")
     conn.row_factory = sqlite3.Row
+    conn.create_function("unaccent", 1, unaccent, deterministic=True)
     return conn
 
 
