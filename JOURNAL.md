@@ -67,3 +67,34 @@ The full plan lives in [PLAN.md](PLAN.md); the timeline in [ROADMAP.md](ROADMAP.
 **Next**
 - **Thu 17:** follow `Build_Thursday.md` (after the doctor): data rename, keys, tools, privacy, first real model calls, agent, tests, interface, README, push.
 - **Fri 18 morning:** rehearse, record the 3-minute demo, upload as an unlisted video, apply on rejoindre.koino.fr and message the CEO.
+
+---
+
+## Thu 17 Dec 2026 · Sprint day 4
+
+**Done**
+- Doctor in the afternoon; no code.
+- Found the BSG (Sorbonne library) software engineer listing and prepared the application, letter by Atlas.
+
+**Decided**
+- **New timeline:** build Friday and the weekend, record over the weekend, send the video **Monday 21 Dec** morning. The Koïno CEO hasn't answered Monday's InMail, so the Friday date was only ever ours. The video goes as a follow-up in the same thread.
+- Mon–Wed next week: library days at the Marais (rue Pavée) while the plumbers are in.
+
+---
+
+## Fri 18 Dec 2026 · Sprint day 5
+
+**Done**
+- **Step 0:** personal build guides kept out of git (`3b1f637`).
+- **Step 1:** demo project renamed "Florence Wedding", checked with `grep` (no matches left), database rebuilt, all seed counts match.
+- **Steps 2–3:** `requirements.txt` (`ac847ca`), `.env` with the keys, `.env.example` with empty values (`25f5634`, `e693e78`).
+- **Step 4 in progress:** `cerveau/tools.py`, 4a to 4c typed and understood (my own names in `clean()`: `key`, `value`).
+- **Accent-insensitive search added to the plan:** `COLLATE NOCASE` only handles ASCII, so "Évian" ≠ "evian". New `unaccent()` function in `db.py`, registered in SQLite and used in `search` and `find_id` (new step 4f, new test, 18 tests expected). Tested in a scratch copy first.
+- **System prompt rule:** translate common words (Italie → Italy), never proper names (Le Chat Noir).
+- **Learning plan:** two speeds. The build follows the guide, with one deep question per step; everything else goes to the pantry (`docs/Build_Digest.md`, 20 entries + library sessions) for library days.
+- Pantry Session 5 added: judge House Brain's trajectories with **raven-1** (free until 31 Dec), including "did it confirm before writing?". Not weekend scope.
+
+**Next**
+- **Tonight (after pharmacy + 6:45 meds):** finish Step 4 (4d, 4e, 4f, check, commit) at minimum; ideally through Step 7.
+- **Weekend:** rest of the guide, then rehearse and record the 3-minute demo.
+- **Mon 21:** video link into the applications, follow-up to Koïno in the same InMail thread.
