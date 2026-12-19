@@ -5,7 +5,7 @@ tokens like TALENT_07 or CONTACT_01. When the LLM answers, the tokens can be
 swapped back, but only on screen, and only if "show real names" is on.
 
 The tokens come from database ids, so TALENT_07 is always the same person.
-Known limit: a first name typed alone ("Jonah") is not caught.
+Known limit: a first name typed alone ("Marc") is not caught.
 """
 import re
 
@@ -14,8 +14,8 @@ TOKEN_PATTERN = re.compile(r"\b(?:TALENT|CONTACT|EMAIL)_\d+\b")
 
 class Pseudonymizer:
     def __init__(self, conn):
-        self.token_of = {}  # "jonah wilkins" -> "TALENT_02" (lower case, to match any case)
-        self.real_of = {}   # "TALENT_02" -> "Jonah Wilkins"
+        self.token_of = {}  # "marc delorme" -> "TALENT_02" (lower case, to match any case)
+        self.real_of = {}   # "TALENT_02" -> "Marc Delorme"
         for row in conn.execute("SELECT id, name FROM talents"):
             self._add(row["name"], f"TALENT_{row['id']:02d}")
         for row in conn.execute("SELECT id, name, email FROM contacts"):

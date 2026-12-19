@@ -1,17 +1,19 @@
-"""Load the seed CSVs (data/private/seed/) into the database.
+"""
+Load the seed CSVs (data/private/seed/) into the database.
 Run on a fresh database:  python -m cerveau.seed
 The CSVs use NAMES ("Harbor & Pine Inc."), the database uses IDS (3).
 Turning one into the other is the job of this file.
 """
 import csv
 
-from cerveau.db import ROOT, connect
+from cerveau.db import DB_PATH, ROOT, connect
 
 SEED_DIR = ROOT / "data" / "private" / "seed"
 
 
 def read_csv(filename):
-    """Read a seed CSV and return a list of dicts, one per row.
+    """
+    Read a seed CSV and return a list of dicts, one per row.
     Empty cells become None, so SQLite stores NULL and not "" (an empty string
     would break the CHECK rules and the number columns).
     """
@@ -40,7 +42,9 @@ def id_of(conn, table, name, column="name"):
 
 
 def seed_account(conn):
-    """Every row belongs to an account. For now there is one: the house."""
+    """
+    Every row belongs to an account. For now there is one: the house.
+    """
     cur = conn.execute("INSERT INTO accounts (name) VALUES (?)", ("Maison Vanderose",))
     return cur.lastrowid
 
@@ -170,8 +174,8 @@ def seed_social_profiles(conn, account_id):
     print(f"social_profiles: {len(rows)}")
 
 
-def main():
-    conn = connect()
+def main(db_path=DB_PATH):
+    conn = connect(db_path)
     with conn:  # one transaction: if anything fails, NOTHING is saved
         account_id = seed_account(conn)
         seed_organizations(conn, account_id)
