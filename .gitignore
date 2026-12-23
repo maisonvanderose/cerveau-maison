@@ -8,3 +8,5 @@ docs/Build_*.md
 .pytest_cache/
 .agents/
 .claude/skills/
+PLAN.md
+KOINO_BRIEF.md
