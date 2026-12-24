@@ -42,3 +42,14 @@ Format: `date · who · what · status`. Newest at the bottom. Hands-on work cou
 - `2026-12-14 · Alex · Hands-on: added the try/except cleanup, then tested it by deliberately breaking schema.sql (error re-raised, no leftover file, clean rebuild) · done`
 - `2026-12-14 · Alex · Hands-on: added the platform type and the project_organizations table to schema.sql, rebuilt the database, typed organizations.csv and checked every seed file's columns with awk · done`
 - `2026-12-14 · Alex · Called the balance: Hyperion writes data files and boilerplate, I keep code that teaches me something, decisions and milestone checks · adopted`
+- `2026-12-18 · Alex · Hands-on: typed cerveau/tools.py steps 4a–4c and named the variables in clean() myself (key, value) · done`
+- `2026-12-18 · Alex+H · Accent-insensitive search: COLLATE NOCASE only handles ASCII, so unaccent() is registered in SQLite and used in search and find_id; tested in a scratch copy first · adopted`
+- `2026-12-18 · Alex · System prompt rule: translate common words (Italie → Italy), never proper names · adopted`
+- `2026-12-19 · Alex · Hands-on: built and committed tools, pseudonymisation, agent loop, tests, Streamlit app, LLM layer and README in one day; fixed the triple-quote punctuation myself (2c59fc2) · done`
+- `2026-12-19 · Alex · Hands-on: debugged "ModuleNotFoundError: dotenv" and worked out that streamlit ran outside the venv; fix: python -m streamlit run app.py · done`
+- `2026-12-22 · Alex+H · Demo built voice first, screen second, cut together in iMovie, so the model's waiting time disappears · adopted`
+- `2026-12-23 · Alex · Hands-on: scrubbed real names from the git history with git filter-repo, re-added the remote and force-pushed, then made the repo public · done`
+- `2026-12-23 · Alex · Recorded the voice-over (35 takes, FR and EN); spotted the plosives and fixed them with a windscreen; snapped as a sync marker · done`
+- `2026-12-23 · Alex · Kept FR_05 as is: the video is a dress rehearsal for the AFNAP demo · adopted`
+- `2026-12-24 · Alex · notes/ folder kept out of git for collaborators' production notes (Calliope's first two notes) · done`
+- `2026-12-24 · Alex · Hands-on: fixed "no upstream branch" after the history rewrite with git push --set-upstream origin main · done`
