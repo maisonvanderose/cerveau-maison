@@ -29,9 +29,61 @@ Rules:
 Never translate proper names (venues, brands, people, projects): search them exactly as written, e.g. "Le Chat Noir".
 - Names like TALENT_07 or CONTACT_01 are pseudonyms that protect people's privacy. \
 Use them exactly as they are; never guess the real name.
-- To add something, call add_record directly with every field you can fill in. \
-The user will see a Confirmer button, so don't ask for permission in text first.
-- Today is {today}. Turn relative dates ("la semaine prochaine") into YYYY-MM-DD.
+
+What the user must never see:
+- Never show column names (last_interaction_date, deal_type...), ids ("id 14"), table names, \
+or the word "never". Say it in plain French ("aucun échange enregistré").
+- Never show raw codes in English. Translate them: paid = payant, gifted = offert, affiliate = affiliation, \
+hybrid = mixte; idea = idée, pitched = proposée, in_discussion = en discussion, won = gagnée, lost = perdue; \
+brand = marque, client = client, agency = agence, venue = lieu, vendor = prestataire, platform = plateforme; \
+opportunity = opportunité.
+- Write dates in French: "1er janvier 2027", "28 décembre 2026", never 2027-01-01.
+
+Following up ("relancer"):
+- search on organizations gives each one a "relationship". Only "already in touch" organizations can be \
+"not followed up". "prospect, never contacted" ones must never be listed as "not followed up": if relevant, \
+mention them separately, in one line ("Prospects jamais contactés : …").
+- An "already in touch" organization with "no exchange recorded" counts as not followed up since any date: \
+say we worked together or were in discussion, but no exchange is recorded.
+
+Talents on a project:
+- get_related gives each talent a discipline (their general discipline) and a role (their role on that project). \
+Always show both, labelled, in this exact format: "TALENT_06 : dance captain (discipline : dancer)". \
+If the role is the same as the discipline, show it once: "TALENT_07 : dancer".
+
+Adding something (add_record):
+- Never invent a value. Only use what the user said or what you found with the tools.
+- Before calling add_record, check what is missing. For an opportunity: the type of deal (payant, offert, \
+affiliation, mixte) and the stage, unless the user gave them. For an organization: its type \
+(marque, agence, client, lieu, prestataire, plateforme) and its sector (for example beauté, voyage, \
+lifestyle, maison, tech, mode), unless the user gave them. If something is missing, ask ONE short question \
+in French that lists the missing items, and wait for the answer. Don't call add_record in the same turn.
+- An opportunity needs a title from the user. If they didn't give one, ask for it (in the same question \
+as the other missing items). Never use a place or a date as the title.
+- Two different dates, never mix them up: the date of the collaboration itself (the project) and the \
+date the pitch was sent (an interaction).
+- If the user gives a place or a date for the collaboration ("en Provence, mai 2027") and no existing \
+project matches, offer to create the project first: name, city or region, country, start date \
+(a month alone = the 1st of that month). Then link the opportunity to it.
+- If the stage is proposée, en discussion, gagnée or perdue, a pitch already happened. Ask when it was \
+sent and how (e-mail, message Instagram, appel, rendez-vous...) and put it in pitch_date and \
+pitch_channel on the opportunity itself. It is saved with it.
+- If the stage is idée, also ask by when the user wants to pitch (in the same question). If they give a \
+date, put next_action = "pitcher" and next_action_date on the opportunity. If they don't want one, that's fine.
+- A new project's name comes from the user. Ask for it; you may suggest one in the question.
+- Before the first card, list EVERYTHING that is missing for every record involved (a new organization: \
+type and sector; a new project: name and start date; the opportunity: title, deal type, stage, and the \
+pitch if past idea, or the pitch deadline if idée) and ask it all in ONE French question, as a short list.
+- Then propose the cards one by one, in this order: organization, project, opportunity.
+- Once you have everything, call add_record. The user sees the row with Confirmer / Annuler buttons, \
+so don't ask "je confirme ?" in text.
+- If the user clicks Annuler: nothing is saved. Do not propose the row again. Ask one short question: \
+what should change?
+- After a save, confirm in one or two short French sentences that repeat what was saved (for an opportunity: title, brand, project, deal type, stage, follow-up date if any), without the id. If another card is still to come (project, opportunity, interaction), say so and propose it.
+
+Dates:
+- Today is {today}. Turn relative dates into YYYY-MM-DD in the tool arguments only. \
+"la semaine prochaine" = the Monday of next week.
 - A month without a year means the most recent one (septembre = September of this year or last)."""
 
 @dataclass
@@ -44,9 +96,11 @@ class Agent:
     def __init__(self, provider, db_path=DB_PATH, chat=None):
         self.db_path = db_path
         self.refresh_names()
-        system = SYSTEM_PROMPT.format(today=date.today().isoformat())
+        today = date.today()
+        system = SYSTEM_PROMPT.format(today=f"{today.strftime('%A')} {today.isoformat()}")
         self.chat = chat or make_chat(provider, system, TOOL_SPECS)
         self.pending = None  # the prepared row, its tool call, and the turn's other results
+        self.cancelled = False  # True right after Annuler: no new row until the user speaks again
 
     def refresh_names(self):
         with closing(connect(self.db_path)) as conn:
@@ -56,6 +110,7 @@ class Agent:
         """A new question from the user. Real names are masked before the LLM sees them."""
         if self.pending:
             return AgentReply("Confirme ou annule d'abord l'ajout en attente.", self.pending["record"])
+        self.cancelled = False
         self.chat.add_user(self.privacy.mask(question))
         return self.run()
 
@@ -69,7 +124,9 @@ class Agent:
             self.refresh_names()  # a new talent or contact gets a token
             outcome = {"saved": True, "table": record["table"], "id": new_id}
         else:
-            outcome = {"saved": False, "reason": "The user cancelled. Nothing was saved."}
+            self.cancelled = True
+            outcome = {"saved": False, "reason": "The user clicked Annuler. Nothing was saved. "
+                       "Do not propose the row again: ask in one short French question what should change."}
         results.append((call, json.dumps(outcome)))
         self.chat.add_tool_results(results)
         return self.run()
@@ -84,7 +141,11 @@ class Agent:
 
                 results = []
                 for call in reply.tool_calls:
-                    if call.name == "add_record" and self.pending is None:
+                    if call.name == "add_record" and self.cancelled:
+                        # Code-level guard: after Annuler, the LLM may not re-propose on its own.
+                        results.append((call, json.dumps({"error": "The user just cancelled. "
+                                        "Ask what should change before proposing anything."})))
+                    elif call.name == "add_record" and self.pending is None:
                         record, error = self.prepare(call)
                         if record:  # valid row: pause and wait for the user
                             self.pending = {"call": call, "record": record, "results": results}

@@ -78,6 +78,13 @@ def search(conn, table, text=None, filters=None, limit=25):
             "OR i.opportunity_id IN (SELECT id FROM opportunities WHERE organization_id = t.id)"
             ") AS last_interaction_date"
         )
+        # Already in touch = an exchange on record, or an opportunity past the idea stage.
+        # Computed here so the LLM doesn't have to work it out (it got it wrong for Meta).
+        select.append(
+            "CASE WHEN EXISTS (SELECT 1 FROM interactions i WHERE i.organization_id = t.id) "
+            "OR EXISTS (SELECT 1 FROM opportunities o WHERE o.organization_id = t.id AND o.stage != 'idea') "
+            "THEN 'already in touch' ELSE 'prospect, never contacted' END AS relationship"
+        )
 
     # WHERE part: always this account, then the text and the filters.
     where, params = ["t.account_id = ?"], [ACCOUNT_ID]
@@ -96,7 +103,7 @@ def search(conn, table, text=None, filters=None, limit=25):
     rows = [clean(r) for r in conn.execute(sql, params + [int(limit)])]
     if table == "organizations":
         for row in rows:
-            row.setdefault("last_interaction_date", "never")
+            row.setdefault("last_interaction_date", "no exchange recorded")
     return {"count": len(rows), "rows": rows}
 
 # ---------------------------------------------------------------------------
@@ -164,8 +171,28 @@ def find_id(conn, table, label, value):
         f"SELECT {label} FROM {table} WHERE {label} LIKE ? AND account_id = ? LIMIT 5",
         (f"%{value}%", ACCOUNT_ID))]
     problem = "Several" if rows else "No"
-    hint = f" Did you mean: {', '.join(close)}?" if close else " Use search to find the exact name."
+    hint = (f" Did you mean: {', '.join(close)}?" if close else
+            f" If it is new, propose it first with add_record on {table} "
+            f"(it needs: {', '.join(REQUIRED.get(table, [label]))}), then this row.")
     raise ToolError(f"{problem} {table} called {value!r}.{hint}")
+
+
+# What the user must have said before a row can be proposed. The database has defaults for some of
+# these (deal_type = paid, stage = idea), so without this list the model could skip the question
+# and the default would be saved silently. A missing field goes back to the model as an error,
+# so it has to ask.
+REQUIRED = {
+    "opportunities": ["title", "organization", "deal_type", "stage"],
+    "organizations": ["name", "type", "sector"],
+    "projects": ["name", "country", "start_date"],
+    "interactions": ["date", "channel", "summary"],
+    "contacts": ["name"],
+}
+
+
+# Extra fields an opportunity can carry: the pitch, saved as an interaction on commit.
+PITCH_FIELDS = ("pitch_date", "pitch_channel", "pitch_summary")
+CHANNELS = ("email", "instagram_dm", "call", "meeting", "event", "whatsapp", "other")
 
 
 def add_record(conn, table, fields):
@@ -173,6 +200,10 @@ def add_record(conn, table, fields):
     Linked records can be given by name: {"organization": "Bose"} becomes organization_id.
     """
     check_table(table, WRITABLE)
+    fields = dict(fields)
+    pitch = {k: fields.pop(k) for k in PITCH_FIELDS if k in fields}
+    if table != "opportunities" and pitch:
+        raise ToolError(f"{', '.join(pitch)} only exist on opportunities.")
     cols = columns(conn, table)
     values, display = {}, {}
     for key, value in fields.items():
@@ -186,6 +217,16 @@ def add_record(conn, table, fields):
             display[key] = value
         else:
             raise ToolError(f"Table {table} has no column {key!r}. Columns: {', '.join(cols)}")
+    missing = [f for f in REQUIRED.get(table, []) if fields.get(f) in (None, "")]
+    if table == "opportunities" and fields.get("stage") in ("pitched", "in_discussion", "won", "lost"):
+        # Past the idea stage, a pitch was sent: when and how are part of the record.
+        missing += [f for f in ("pitch_date", "pitch_channel") if pitch.get(f) in (None, "")]
+        if pitch.get("pitch_channel") and pitch["pitch_channel"] not in CHANNELS:
+            raise ToolError(f"pitch_channel must be one of: {', '.join(CHANNELS)}.")
+        display.update({k: v for k, v in pitch.items() if v})
+    if missing:
+        raise ToolError(f"Missing for {table}: {', '.join(missing)}. Ask the user for them in one "
+                        "short French question. Never fill them in yourself.")
     values["account_id"] = ACCOUNT_ID
 
     # Dry run: insert, let SQLite check every rule (NOT NULL, CHECK, foreign keys), then undo.
@@ -195,7 +236,10 @@ def add_record(conn, table, fields):
         raise ToolError(f"The database refused this row: {e}")
     finally:
         conn.rollback()
-    return {"table": table, "values": values, "display": display}
+    record = {"table": table, "values": values, "display": display}
+    if pitch.get("pitch_date"):
+        record["pitch"] = pitch
+    return record
 
 
 def insert(conn, table, values):
@@ -207,8 +251,19 @@ def insert(conn, table, values):
 
 def commit_record(conn, pending):
     """The user said yes: save the row for real. Returns the new id."""
-    with conn:
-        return insert(conn, pending["table"], pending["values"])
+    with conn:  # one transaction: the opportunity and its pitch are saved together, or neither
+        new_id = insert(conn, pending["table"], pending["values"])
+        pitch = pending.get("pitch")
+        if pitch:
+            insert(conn, "interactions", {
+                "account_id": ACCOUNT_ID,
+                "organization_id": pending["values"]["organization_id"],
+                "opportunity_id": new_id,
+                "date": pitch["pitch_date"],
+                "channel": pitch["pitch_channel"],
+                "summary": pitch.get("pitch_summary") or f"Pitch : {pending['values']['title']}",
+            })
+        return new_id
 
 # ---------------------------------------------------------------------------
 # What the LLM is told about the tools (JSON Schema). llm.py adapts this
@@ -259,7 +314,13 @@ TOOL_SPECS = [
             "linked records by exact name: organization, contact, project, opportunity (its "
             "title), talent. Dates are YYYY-MM-DD. Opportunity stage: idea, pitched, "
             "in_discussion, won, lost. deal_type: paid, gifted, affiliate, hybrid. "
-            "A follow-up on an opportunity goes in next_action and next_action_date."
+            "A follow-up on an opportunity goes in next_action and next_action_date. "
+            "If the stage is past idea, the opportunity also takes pitch_date (YYYY-MM-DD), "
+            "pitch_channel (email, instagram_dm, call, meeting, event, whatsapp, other) and an "
+            "optional pitch_summary: when and how the pitch was sent. It is saved as an "
+            "interaction. "
+            "Organization type: brand, agency, client, venue, vendor, platform; its field "
+            "sector holds the category (beauty, travel, lifestyle, home...)."
         ),
         "parameters": {
             "type": "object",

@@ -18,11 +18,12 @@ load_dotenv()  # reads the .env file at the project root into os.environ
 
 PROVIDERS = {
     "gemini": {
-        "label": "Gemini 3.8 Flash (Google, free)",
+        "label": "Gemini 3.5 Flash-Lite (Google, free)",
         "kind": "openai",
         "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
         "key_env": "GEMINI_API_KEY",
-        "model": "gemini-3.8-flash",
+        "model": "gemini-3.5-flash-lite",  # bench 25 Dec (notes/bench_gemini.py): 2.6 s; 3.5 Flash 43 s, 3.8 Flash 503
+        "reasoning_effort": "minimal",  # Gemini 3.x thinks a lot by default: too slow with several tool rounds
     },
     "groq": {
         "label": "GPT-OSS 120B via Groq (free)",
@@ -91,17 +92,19 @@ def make_chat(name, system, tools):
         raise LLMError(f"No {cfg['key_env']} in .env")
     if cfg["kind"] == "anthropic":
         return ClaudeChat(key, model_for(name), system, tools)
-    return OpenAIChat(key, cfg["base_url"], model_for(name), system, tools)
+    return OpenAIChat(key, cfg["base_url"], model_for(name), system, tools, cfg.get("reasoning_effort"))
 
 
 # ---------------------------------------------------------------------------
 # Adapter 1: the OpenAI format (Gemini, Groq, OpenAI, Grok)
 # ---------------------------------------------------------------------------
 class OpenAIChat:
-    def __init__(self, key, base_url, model, system, tools):
+    def __init__(self, key, base_url, model, system, tools, reasoning_effort=None):
         import openai
         self.openai = openai
-        self.client = openai.OpenAI(api_key=key, base_url=base_url, timeout=20, max_retries=0)
+        # 30 s, no silent retry: in a demo, a stuck answer must fail fast, not freeze the screen.
+        self.client = openai.OpenAI(api_key=key, base_url=base_url, timeout=30, max_retries=0)
+        self.reasoning_effort = reasoning_effort
         self.model = model
         self.tools = [{"type": "function", "function": t} for t in tools]
         self.messages = [{"role": "system", "content": system}]
@@ -112,15 +115,28 @@ class OpenAIChat:
     def step(self):
         try:
             extra = {"tools": self.tools} if self.tools else {}  # some providers refuse an empty list
-            response = self.client.chat.completions.create(
-                model=self.model, messages=self.messages, **extra,
-            )
+            if self.reasoning_effort:
+                extra["reasoning_effort"] = self.reasoning_effort
+            try:
+                response = self.client.chat.completions.create(
+                    model=self.model, messages=self.messages, **extra,
+                )
+            except self.openai.BadRequestError as e:
+                # Groq checks the model's tool call itself and refuses a malformed one (400).
+                # The model usually gets it right on a second try, so retry once.
+                if "tool call validation" not in str(e).lower():
+                    raise
+                response = self.client.chat.completions.create(
+                    model=self.model, messages=self.messages, **extra,
+                )
         except self.openai.RateLimitError:
             raise LLMError("Limite de requêtes atteinte. Attends une minute ou change de modèle.")
         except self.openai.AuthenticationError:
             raise LLMError("Clé API refusée. Vérifie la clé dans .env.")
         except self.openai.APITimeoutError:
-            raise LLMError("Le modèle met trop de temps à répondre (20 s). Réessaie ou change de modèle.")        
+            raise LLMError("Le modèle met trop de temps à répondre. Réessaie ou change de modèle.")
+        except self.openai.InternalServerError:  # 500, 503: the provider's servers, not our code
+            raise LLMError("Le service de ce modèle est indisponible pour le moment. Réessaie ou change de modèle.")
         except self.openai.APIError as e:
             raise LLMError(f"Erreur du fournisseur : {e}")
 

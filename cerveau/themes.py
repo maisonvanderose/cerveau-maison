@@ -51,7 +51,9 @@ CSS = """
 [data-testid="stSidebar"] {{ background: var(--sidebar); }}
 [data-testid="stSidebar"] p, [data-testid="stSidebar"] label, [data-testid="stSidebar"] h1,
 [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3, [data-testid="stSidebar"] span {{ color: var(--sidebar-text); }}
-[data-testid="stChatMessage"] {{ background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }}
+[data-testid="stChatMessage"] {{ background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 1rem 1.75rem 1rem 1rem; }}
+[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] {{ padding-right: 0.5rem; }}
 .stButton button {{ border-radius: 999px; background: transparent; border: 1px solid var(--accent); }}
 .stButton button p {{ color: var(--accent); }}
 [data-testid="stSidebar"] .stButton button {{ border-color: var(--sidebar-text); }}

@@ -53,3 +53,10 @@ Format: `date · who · what · status`. Newest at the bottom. Hands-on work cou
 - `2026-12-23 · Alex · Kept FR_05 as is: the video is a dress rehearsal for the AFNAP demo · adopted`
 - `2026-12-24 · Alex · notes/ folder kept out of git for collaborators' production notes (Calliope's first two notes) · done`
 - `2026-12-24 · Alex · Hands-on: fixed "no upstream branch" after the history rewrite with git push --set-upstream origin main · done`
+- `2026-12-25 · Alex · Hands-on: click-tested every demo path before re-filming and logged each problem with screenshots (prospects mislabelled, invented fields, Annuler re-proposing, Gemini timeouts) · done`
+- `2026-12-25 · Alex · Organizations need a sector (beauty, travel, home...) as well as a type · adopted`
+- `2026-12-25 · Alex · The collaboration date (a project) and the pitch date (an interaction) are two separate facts, and the agent must ask for both · adopted`
+- `2026-12-25 · Alex · Confirmed cards stay in the conversation, marked as saved, and the reply restates what was saved · adopted`
+- `2026-12-25 · Alex · Product direction: the agent takes input in any form (typed, pasted e-mail, inbox, proposal screenshot or PDF) and keeps asking until the record is complete; first step done, the code refuses incomplete rows · adopted`
+- `2026-12-25 · Alex · Data model from a real case: a project is the umbrella (a trip, a shoot), each brand is its own opportunity under it, crew like a photographer go on the project as talents; projects must be renamable as they grow · adopted (edit tool to build)`
+- `2026-12-25 · Alex · Pitch deadline at the idea stage, so a future reminder agent can ping before it ("should we prep the moodboard?") · adopted (agent asks; reminder agent on the roadmap)`

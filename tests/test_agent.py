@@ -47,7 +47,8 @@ def test_user_text_is_masked(db_path):
 
 def add_call():
     return ToolCall("1", "add_record", {"table": "opportunities", "fields": {
-        "title": "Bose x Florence", "organization": "Bose", "project": "Florence Wedding"}})
+        "title": "Bose x Florence", "organization": "Bose", "project": "Florence Wedding",
+        "deal_type": "paid", "stage": "idea"}})
 
 
 def count(db_path):
@@ -72,6 +73,15 @@ def test_cancel_saves_nothing(db_path):
     agent.ask("Ajoute une opportunité Bose")
     agent.resume(confirmed=False)
     assert count(db_path) == before
+
+
+def test_cancel_blocks_a_new_proposal(db_path):
+    # After Annuler, an LLM that tries to propose again gets an error, not a new card.
+    chat = FakeChat([Reply("", [add_call()]), Reply("", [add_call()]), Reply("Qu'est-ce que je dois changer ?")])
+    agent = Agent("fake", db_path=db_path, chat=chat)
+    agent.ask("Ajoute une opportunité Bose")
+    reply = agent.resume(confirmed=False)
+    assert reply.pending is None and reply.text == "Qu'est-ce que je dois changer ?"
 
 
 def test_bad_write_goes_back_to_the_llm(db_path):
